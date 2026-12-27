@@ -85,7 +85,15 @@ fun TaskScreenContent(
                 Button(
                     onClick = {
                         // TODO Q2-1: Trim and validate taskTitle.
-                        // If it is not blank, call onAddTask(...) and clear the field.
+                        Button(
+                            onClick = {
+                                val trimmedTitle = taskTitle.trim()
+                                if (trimmedTitle.isNotBlank()) {
+                                    onAddTask(trimmedTitle)
+                                    taskTitle = ""
+                                }
+                            }
+                        )
                     }
                 ) {
                     Text("Add")
@@ -96,18 +104,41 @@ fun TaskScreenContent(
 
             when {
                 uiState.isLoading -> {
-                    // TODO Q5-1: Display a CircularProgressIndicator.
+
                 }
 
                 uiState.tasks.isEmpty() -> {
                     // TODO Q5-2: Display a helpful message that there are no tasks.
+                    uiState.tasks.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                        }
+                    }
+                    Text(text = "No tasks yet. Add a task above.")
                 }
 
                 else -> {
                     // TODO Q1-1: Display uiState.tasks in a LazyColumn.
-                    // Reuse TaskItem for every row.
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                    }
+                    items(
+                        items = uiState.tasks,
+                        key = { task -> task.id }
+                    ) { task ->
                     // TODO Q2-2: Pass a callback that calls
-                    // onTaskCompletionChange(task.id, newCompletionValue).
+                    TaskItem(
+                        task = task,
+                        onCompletionChanged = { newCompletionValue ->
+                            onTaskCompletionChange(task.id, newCompletionValue)
+                            )
+                        }
+                }
+
                 }
             }
         }
